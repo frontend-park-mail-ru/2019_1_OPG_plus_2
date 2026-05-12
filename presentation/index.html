@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Shower Presentation Engine</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="shower/themes/ribbon/styles/styles.css">
+    <style>
+        .shower {
+            --slide-ratio: calc(16 / 9);
+        }
+    </style>
+</head>
+<body class="shower list">
+
+<header class="caption">
+    <h1>Colors</h1>
+    <p>OPG+2</p>
+</header>
+<section class="slide" style="background: #000; z-index: 10"></section>
+<section class="slide" id="cover">
+    <style>
+        #cover {
+            z-index: 10;
+            /*position: relative;*/
+        }
+
+        #cover h1 {
+            text-align: center;
+            margin: 30px 0 0;
+            font-family: "Unica One", cursive;
+            color: #005FF9;
+            text-align: center;
+            font-size: 120px;
+        }
+
+        #cover p {
+            margin: 10px 0 0;
+            text-align: center;
+            color: white;
+            font-style: italic;
+            font-size: 20px;
+        }
+
+        #cover p a {
+            color: white;
+        }
+
+        .game {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 1366px;
+            height: 768px;
+            transform: scale(0.75) translate(-16.65%, -16.65%);
+        }
+
+        .slide::after, .game + .slide::after {
+            display: none;
+        }
+
+        #cover * {
+            transition: all 1s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        #cover .holder {
+            visibility: visible;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+        }
+
+        #cover .holder .c {
+            color: #fff;
+        }
+
+        #cover .holder .olors {
+            color: #000;
+        }
+
+        #cover .holder.active {
+            background-color: #fff;
+        }
+
+        #cover .holder.active .c, #cover .holder.active .olors {
+            color: #005ff9;
+        }
+
+        #cover .holder figure {
+            opacity: 0;
+        }
+
+        #cover .holder.active figure {
+            opacity: 1;
+        }
+    </style>
+    <style>
+        @import url('https://fonts.googleapis.com/css?family=Roboto|Unica+One');
+
+        @keyframes lines-down-right-line1 {
+            0% {
+                transform: scaleY(10);
+            }
+            70% {
+                transform: scaleY(25);
+            }
+            100% {
+                transform: scaleY(10);
+            }
+        }
+
+        @keyframes lines-down-right-line2 {
+            0% {
+                transform: scaleY(10);
+            }
+            30% {
+                transform: scaleY(20);
+            }
+            100% {
+                transform: scaleY(10);
+            }
+        }
+
+        @keyframes lines-down-right-line3 {
+            0% {
+                transform: scaleY(40);
+            }
+            30% {
+                transform: scaleY(10);
+            }
+            55% {
+                transform: scaleY(40);
+            }
+            80% {
+                transform: scaleY(10);
+            }
+            100% {
+                transform: scaleY(40);
+            }
+        }
+
+        .lines-down-right {
+            position: absolute;
+            bottom: 0;
+            right: 8%;
+            height: 100%;
+        }
+
+        .lines-down-right__line1 {
+            position: absolute;
+            width: 5px;
+            height: 3%;
+            background-color: orange;
+            animation: lines-down-right-line1 2s infinite cubic-bezier(0.76, 0.04, 0.38, 0.4);
+            transform: rotate(180deg);
+            bottom: 0vh;
+        }
+
+        .lines-down-right__line2 {
+            position: absolute;
+            width: 5px;
+            height: 3%;
+            background-color: orange;
+            right: 40px;
+            animation: lines-down-right-line2 2s infinite cubic-bezier(0.76, 0.04, 0.38, 0.4);
+            transform: rotate(180deg);
+            bottom: 0vh;
+        }
+
+        .lines-down-right__line3 {
+            position: absolute;
+            width: 5px;
+            height: 3%;
+            background-color: #005FF9;
+            right: 80px;
+            animation: lines-down-right-line3 5s infinite cubic-bezier(0.76, 0.04, 0.38, 0.4);
+            transform: rotate(180deg);
+            bottom: 0vh;
+        }
+
+        @keyframes lines-down-left-line1 {
+            0% {
+                transform: scaleY(10);
+            }
+            70% {
+                transform: scaleY(30);
+            }
+            100% {
+                transform: scaleY(10);
+            }
+        }
+
+        @keyframes lines-down-left-line2 {
+            0% {
+                transform: scaleY(10);
+            }
+            30% {
+                transform: scaleY(30);
+            }
+            55% {
+                transform: scaleY(10);
+            }
+            60% {
+                transform: scaleY(30);
+            }
+            100% {
+                transform: scaleY(10);
+            }
+        }
+
+        @keyframes lines-down-left-line3 {
+            0% {
+                transform: scaleY(20);
+            }
+            70% {
+                transform: scaleY(30);
+            }
+            100% {
+                transform: scaleY(20);
+            }
+        }
+
+        .lines-down-left {
+            position: absolute;
+            bottom: 0px;
+            left: 8%;
+            height: 100%;
+        }
+
+        .lines-down-left__line1 {
+            position: absolute;
+            width: 5px;
+            height: 3%;
+            background-color: orange;
+            animation: lines-down-left-line1 2s infinite cubic-bezier(0.76, 0.04, 0.38, 0.4);
+            transform: rotate(180deg);
+            bottom: 0vh;
+        }
+
+        .lines-down-left__line2 {
+            position: absolute;
+            width: 5px;
+            height: 3%;
+            background-color: #005FF9;
+            left: 40px;
+            animation: lines-down-left-line2 4s infinite ease-in-out;
+            transform: rotate(180deg);
+            bottom: 0vh;
+        }
+
+        .lines-down-left__line3 {
+            position: absolute;
+            width: 5px;
+            height: 3%;
+            background-color: #005FF9;
+            left: 80px;
+            animation: lines-down-left-line3 2s infinite cubic-bezier(0.76, 0.04, 0.38, 0.4);
+            transform: rotate(180deg);
+            bottom: 0vh;
+        }
+    </style>
+    <div class="holder next">
+        <h1><span class="c">C</span><span class="olors">OLORS</span></h1>
+        <figure>
+            <div class="lines-down-left">
+                <div class="lines-down-left__line1"></div>
+                <div class="lines-down-left__line2"></div>
+                <div class="lines-down-left__line3"></div>
+            </div>
+            <div class="lines-down-right">
+                <div class="lines-down-right__line1"></div>
+                <div class="lines-down-right__line2"></div>
+                <div class="lines-down-right__line3"></div>
+            </div>
+        </figure>
+    </div>
+</section>
+
+<section class="slide" id="colors">
+    <iframe src="colors.html" frameborder="false" class="game"></iframe>
+</section>
+
+<!--<section class="slide">-->
+<!--    <h1 style="color: #005FF9; text-align: center;">ПРОСТО</h1>-->
+<!--</section>-->
+
+<section class="slide" style="text-align: center;">
+    <iframe src="https://colors-game.ru" frameborder="false" class="game"></iframe>
+</section>
+
+<section class="slide">
+    <h1 style="color: #005FF9">В будущем</h1>
+    <ol>
+        <li>Бот для офлайн игры</li>
+        <li>Поля разной формы и размеров</li>
+        <li>Публикация проекта в GooglePlay</li>
+    </ol>
+</section>
+
+<style>
+    .command {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-around;
+    }
+
+    .avatar {
+        width: 210px;
+        display: flex;
+        flex-direction: column;
+        align-content: center;
+        align-items: center;
+    }
+
+    .avatar img {
+        width: 150px;
+        height: 150px;
+        border-radius: 100%;
+        margin-bottom: 20px;
+    }
+</style>
+<section class="slide" style="padding: 50px;">
+    <header>
+        <h2 style="color: #005FF9; text-align: center; margin-bottom: 1.5em">Спасибо за внимание!</h2>
+    </header>
+    <div class="command">
+        <div class="avatar">
+            <img src="pictures/vladimir.jpg">
+            <span>Владимир Северов</span>
+            <span>Fullstack</span>
+        </div>
+        <div class="avatar">
+            <img src="pictures/danial.jpg">
+            <span>Данил Никольский</span>
+            <span>Backend</span>
+        </div>
+        <div class="avatar">
+            <img src="pictures/ivan.jpg">
+            <span>Иван Морозов</span>
+            <span>Frontend</span>
+        </div>
+        <div class="avatar">
+            <img src="pictures/vlad.jpg">
+            <span>Владислав Тарасов</span>
+            <span>Ментор & Спонсор</span>
+        </div>
+    </div>
+</section>
+
+
+<footer class="badge">
+</footer>
+
+<div class="progress"></div>
+
+<script src="shower/shower.min.js"></script>
+<!-- Copyright © 3000 Yours Truly, Famous Inc. -->
+
+</body>
+</html>
