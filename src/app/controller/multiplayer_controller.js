@@ -27,7 +27,11 @@ export default class MultiplayerController extends NavigateMixinController(Contr
 			}
 		}));
 		
-		this._model.on(INIT_ERROR_EVENT, () => this.onNavigate({path: SIGN_IN, redirect: true}));
+		this._model.on(INIT_ERROR_EVENT, () => this.onNavigate({
+			path: SIGN_IN,
+			data: {returnTo: window.location.pathname},
+			redirect: true,
+		}));
 
 		this._model.on(START_GAME, (data = {}) => this.startGame(data));
 		this._view.on(DOWN_EVENT, ({block = null} = {}) => { this.doStartStep({block}) });
