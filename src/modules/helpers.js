@@ -50,49 +50,6 @@ export function throttle(func, ms) {
     return wrapper;
 }
 
-export function colorLuminance(hex, lum = 0) {
-    // validate hex string
-    if (typeof hex !== "string") {
-        return '';
-    }
-    hex = String(hex).replace(/[^0-9a-f]/gi, '');
-    if (hex.length === 3) {
-        hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
-    }
-    if (hex.length !== 6) {
-        return '';
-    }
-
-    // convert to decimal and change luminosity
-    let rgb = '';
-    for (let i = 0; i < 3; i++) {
-        let c = parseInt(hex.substr(i * 2, 2), 16);
-        c = Math.round(Math.min(Math.max(0, c + (255 * lum)), 255)).toString(16);
-        rgb += ('00' + c).substr(c.length);
-    }
-
-    return rgb;
-}
-
-export function colorBrightness(hex) {
-    if (typeof hex !== "string") {
-        return '';
-    }
-    hex = String(hex).replace(/[^0-9a-f]/gi, '');
-    if (hex.length === 3) {
-        hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
-    }
-    if (hex.length !== 6) {
-        return 0;
-    }
-
-    let avg = 0;
-    for (let i = 0; i < 3; i++) {
-        avg += parseInt(hex.substr(i * 2, 2), 16);
-    }
-    return Math.round(avg / 3);
-}
-
 export function getColors() {
     try {
         let colors = JSON.parse(window.localStorage.getItem('colors'));

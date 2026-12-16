@@ -17,12 +17,12 @@ import backArrowTemplate from '../../blocks/html/body/application/container/head
 import View from './view';
 import { EventEmitterMixin } from '../event_emitter';
 import { NavigateMixinView } from '../navigate_view';
-import { genericBeforeEnd, colorBrightness, colorLuminance, setColors } from '../../modules/helpers.js';
+import { genericBeforeEnd } from '../../modules/helpers.js';
 import { debounce, throttle } from '../../modules/helpers.js';
 import { DOWN_EVENT, 
 		 UP_BLOCK_EVENT,
 		 OVER_BLOCK_EVENT} from '../../modules/events';
-import { APP_PALETTES, COLOR_NAMES } from '../../modules/utils';
+import { applyRandomTheme } from '../../modules/theme';
 
 export default class MultiplayerView extends NavigateMixinView(EventEmitterMixin(View)) {
 	constructor() {
@@ -30,41 +30,16 @@ export default class MultiplayerView extends NavigateMixinView(EventEmitterMixin
 		this.down = this.down.bind(this);
 		this.up = debounce(this.up.bind(this), 100);
 		this.over = throttle(this.over.bind(this), 20);
-		this.onChangeTheme = this.onChangeTheme.bind(this);
 	}
 
-	onChangeTheme() {
-        let root = document.documentElement;
-
-        let row = APP_PALETTES[Math.floor(Math.random() * APP_PALETTES.length)];
-
-        let colors = [];
-        for (let r = 0; r < row.length; ++r) {
-            let lumSign = colorBrightness(row[r]) < 128 ? 1 : -1;
-            let variants = [row[r], colorLuminance(row[r], lumSign * 0.15), colorLuminance(row[r], lumSign * 0.4)];
-
-            for (let v = 0; v < variants.length; ++v) {
-                colors.push(`#${variants[v]}`);
-                let isDark = colorBrightness(variants[v]) < 128;
-                colors.push(isDark ? 'var(--light-text-color)' : 'var(--dark-text-color)');
-            }
-        }
-
-        let color_names = COLOR_NAMES;
-
-        setColors({root: root, colors: colors, variables: color_names});
-        window.localStorage.setItem('colors', JSON.stringify(colors));
-        window.localStorage.setItem('color_names', JSON.stringify(color_names));
-	}
-	
 	_createChangeListener() {
         let night = this._root.querySelector('.night');
-        night.addEventListener('click', this.onChangeTheme, true);
+        night.addEventListener('click', applyRandomTheme, true);
     }
 
     _removeChangeListener() {
         let night = this._root.querySelector('.night');
-        night.removeEventListener('click', this.onChangeTheme, true);
+        night.removeEventListener('click', applyRandomTheme, true);
     }
 
 	down(event) {

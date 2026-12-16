@@ -19,8 +19,8 @@ import linesDownRightTemplate
 import View from './view';
 import { EventEmitterMixin } from '../event_emitter';
 import { NavigateMixinView } from '../navigate_view';
-import { colorBrightness, colorLuminance, genericBeforeEnd, resetColors, setColors } from '../../modules/helpers.js';
-import { APP_PALETTES, COLOR_NAMES } from '../../modules/utils';
+import { genericBeforeEnd } from '../../modules/helpers.js';
+import { applyRandomTheme, applyDefaultTheme } from '../../modules/theme';
 
 export default class MainPageView extends NavigateMixinView(EventEmitterMixin(View)) {
     constructor() {
@@ -35,27 +35,7 @@ export default class MainPageView extends NavigateMixinView(EventEmitterMixin(Vi
             item.classList.remove('hide');
         });
 
-        let root = document.documentElement;
-
-        let row = APP_PALETTES[Math.floor(Math.random() * APP_PALETTES.length)];
-
-        let colors = [];
-        for (let r = 0; r < row.length; ++r) {
-            let lumSign = colorBrightness(row[r]) < 128 ? 1 : -1;
-            let variants = [row[r], colorLuminance(row[r], lumSign * 0.15), colorLuminance(row[r], lumSign * 0.4)];
-
-            for (let v = 0; v < variants.length; ++v) {
-                colors.push(`#${variants[v]}`);
-                let isDark = colorBrightness(variants[v]) < 128;
-                colors.push(isDark ? 'var(--light-text-color)' : 'var(--dark-text-color)');
-            }
-        }
-
-        let color_names = COLOR_NAMES;
-
-        setColors({root: root, colors: colors, variables: color_names});
-        window.localStorage.setItem('colors', JSON.stringify(colors));
-        window.localStorage.setItem('color_names', JSON.stringify(color_names));
+        applyRandomTheme();
     }
 
     onDefaultTheme() {
@@ -65,13 +45,7 @@ export default class MainPageView extends NavigateMixinView(EventEmitterMixin(Vi
             item.classList.add('hide');
         });
 
-        let root = document.documentElement;
-
-        let color_names = COLOR_NAMES;
-
-        resetColors({root: root, variables: color_names});
-        window.localStorage.removeItem('colors');
-        window.localStorage.removeItem('color_names');
+        applyDefaultTheme();
     }
 
     _createChangeListener() {
