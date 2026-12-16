@@ -1,0 +1,40 @@
+.board {
+    &__cell_type_free {
+        fill: var(--bg-2-color);
+    }
+
+    &__cell_type_blocked {
+        fill: var(--bg-3-color);
+    }
+
+    &__cell_type_player1 {
+        fill: var(--primary-color);
+    }
+
+    &__cell_type_player2 {
+        fill: var(--secondary-color);
+    }
+
+    &__swipe-start {
+        fill: var(--primary-text-color);
+    }
+
+    &__swipe, &__cross, &__last-cell, &__warning {
+        fill: none;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    &__swipe {
+        stroke: var(--primary-text-color);
+    }
+
+    &__cross {
+        stroke: var(--bg-3-text-color);
+    }
+
+    &__last-cell, &__warning {
+        stroke: var(--bg-2-text-color);
+    }
+}

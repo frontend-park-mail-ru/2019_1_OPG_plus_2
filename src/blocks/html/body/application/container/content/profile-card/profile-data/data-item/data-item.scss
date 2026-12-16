@@ -16,6 +16,10 @@
         color: var(--bg-text-color);
     }
 
+    @media (min-width: $mobile-layout) and (max-width: $desktop-layout) {
+        padding: 2vh 4vh;
+    }
+
     @media (min-width: $desktop-layout) {
         grid-column: 3/-1;
         padding-bottom: 3vh;

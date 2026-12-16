@@ -2,7 +2,8 @@ import containerTemplate from '../../blocks/html/body/application/container/cont
 import headTemplate from '../../blocks/html/body/application/container/head/head.pug';
 import backArrowTemplate from '../../blocks/html/body/application/container/head/back-arrow/back_arrow.pug';
 import contentTemplate from '../../blocks/html/body/application/container/content/content.pug';
-import rulesImageTemplate from '../../blocks/html/body/application/container/content/rules-image/rules-image.pug';
+import titleTemplate from '../../blocks/html/body/application/container/content/title/title.pug';
+import howToPlayTemplate from '../../blocks/html/body/application/container/content/how-to-play/how-to-play.pug';
 
 import View from './view';
 import { genericBeforeEnd } from '../../modules/helpers.js';
@@ -57,9 +58,12 @@ export default class RulesView extends NavigateMixinView(EventEmitterMixin(View)
 		const contentBlock = document.querySelector('.content.content_theme_rules');
 
 		genericBeforeEnd(contentBlock,
-			rulesImageTemplate(),
+			titleTemplate({
+				title: 'RULES',
+				modifiers: ['title_theme_rules'],
+			}),
+			howToPlayTemplate(),
 		);
-
 	}
 
 	_render() {

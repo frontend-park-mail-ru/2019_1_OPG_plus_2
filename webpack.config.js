@@ -30,6 +30,7 @@ const common = merge([
             new HtmlWebpackPlugin({
                 template: PATHS.source + '/index.pug',
                 inject: false,
+                hash: true,
             })
         ],
     },

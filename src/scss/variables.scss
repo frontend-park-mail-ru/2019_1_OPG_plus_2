@@ -32,6 +32,8 @@
     --box-shadow: var(--bg-3-color);
 }
 
+$mobile-header-height: minmax(56px, 10vh);
+
 $main-font-family: 'Unica One', cursive;
 $secondary-font-family: 'Roboto';
 $scoreboard-font-size: 40px;

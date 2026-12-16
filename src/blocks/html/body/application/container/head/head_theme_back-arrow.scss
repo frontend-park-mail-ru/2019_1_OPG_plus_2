@@ -23,6 +23,12 @@
 
 
     @media (min-width: $mobile-layout) and (max-width: $desktop-layout) {
-        display: none;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        width: 56px;
+        height: 10vh;
+        min-height: 56px;
     }
 }

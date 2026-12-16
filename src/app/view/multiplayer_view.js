@@ -68,7 +68,7 @@ export default class MultiplayerView extends NavigateMixinView(EventEmitterMixin
     }
 
 	down(event) {
-		if (event.target.classList.contains('block') && !+event.target.dataset.isSet) {
+		if (event.isPrimary && event.target.classList.contains('block') && !+event.target.dataset.isSet) {
 			const app = document.querySelector('#application');
 			app.addEventListener('pointermove', this.over, true);
 			this._currentBlock = event.target;
@@ -84,15 +84,19 @@ export default class MultiplayerView extends NavigateMixinView(EventEmitterMixin
 	}
 
 	over(event) {
+		if (!event.isPrimary) {
+			return;
+		}
+
 		const target = document.elementFromPoint(event.clientX, event.clientY);
-		if (target.classList.contains('block')) {
+		if (target && target.classList.contains('block')) {
 			this._currentBlock = target;
 			this.emit(OVER_BLOCK_EVENT, {block: target.textContent});
 		} else {
 			const app = document.querySelector('#application');
 			app.removeEventListener('pointermove', this.over, true);
 			this._endBlock = target;
-			this.emit(UP_BLOCK_EVENT, {block: target.textContent});
+			this.emit(UP_BLOCK_EVENT, {block: target && target.textContent});
 		}
 	}
 
@@ -101,6 +105,7 @@ export default class MultiplayerView extends NavigateMixinView(EventEmitterMixin
 		const appBlock = document.querySelector('#application');
 		filedBlock.addEventListener('pointerdown', this.down, true);
 		appBlock.addEventListener('pointerup', this.up, true);
+		appBlock.addEventListener('pointercancel', this.up, true);
 		window.addEventListener('contextmenu', function (e) { 
 			e.preventDefault();
 		}, false);
@@ -109,8 +114,9 @@ export default class MultiplayerView extends NavigateMixinView(EventEmitterMixin
 	_removeTurnListener() {
 		const filedBlock = document.querySelector('.field');
 		const appBlock = document.querySelector('#application');
-		filedBlock.removeEventListener('pointerdown', this.down);
+		filedBlock.removeEventListener('pointerdown', this.down, true);
 		appBlock.removeEventListener('pointerup', this.up, true);
+		appBlock.removeEventListener('pointercancel', this.up, true);
 		window.removeEventListener('contextmenu', function (e) {
 			e.preventDefault();
 		}, false);

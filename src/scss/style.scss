@@ -160,7 +160,9 @@
 
 /* rules */
 @import '../blocks/html/body/application/container/content/content_theme_rules.scss';
-@import '../blocks/html/body/application/container/content/rules-image/rules-image.scss';
+@import '../blocks/html/body/application/container/content/title/title_theme_rules.scss';
+@import '../blocks/html/body/application/container/content/how-to-play/how-to-play.scss';
+@import '../blocks/html/body/application/container/content/how-to-play/board/board.scss';
 
 /* service */
 @import '../blocks/html/body/application/container/container_theme_service.scss';

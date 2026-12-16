@@ -4,4 +4,10 @@
     @media (min-width: $desktop-layout) {
         grid-column-gap: 20px;
     }
+
+    @media (min-width: $mobile-layout) and (max-width: $desktop-layout) {
+        .back-arrow__icon {
+            background: var(--bg-color);
+        }
+    }
 }

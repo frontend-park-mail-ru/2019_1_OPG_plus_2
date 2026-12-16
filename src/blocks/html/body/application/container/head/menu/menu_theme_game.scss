@@ -1,4 +1,10 @@
 .menu_theme_game {
     flex-direction: row;
     justify-content: center;
+
+    @media (max-width: $mobile-max-width) and (orientation: portrait) {
+        .back-arrow #page_back, .night #night {
+            padding: 3vh 1vh;
+        }
+    }
 }

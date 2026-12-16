@@ -1,4 +1,5 @@
 .content_theme_game {
+    pointer-events: none;
 
     @media (min-width: $desktop-layout) {
         display: flex;

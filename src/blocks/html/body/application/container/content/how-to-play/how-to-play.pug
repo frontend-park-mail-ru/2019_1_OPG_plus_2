@@ -1,0 +1,32 @@
+mixin board(rows)
+    svg(class='board' viewBox='0 0 100 100')
+        each row, y in rows
+            each cell, x in row.split('')
+                rect(class='board__cell board__cell_type_' + cellTypes[cell] x=x * 20 + 1 y=y * 20 + 1 width=18 height=18 rx=1)
+        block
+
+mixin step(title, text)
+    div(class='how-to-play__step')
+        block
+        div(class='how-to-play__description')
+            h2(class='how-to-play__title')= title
+            p(class='how-to-play__text')= text
+
+- const cellTypes = {'.': 'free', '#': 'blocked', '1': 'player1', '2': 'player2'};
+
+div(class='how-to-play')
+    +step('Color a line', 'Swipe along a row or a column. Tap to color a single cell.')
+        +board(['..#..', '.....', '1111.', '....#', '.#...'])
+            circle(class='board__swipe-start' cx=10 cy=50 r=4)
+            path(class='board__swipe' d='M10 50H72M64 42L72 50L64 58')
+
+    +step('Mind the obstacles', 'You cannot cross blocked cells or cells that are already colored.')
+        +board(['....2', '.#..2', '11#.2', '....2', '.#...'])
+            circle(class='board__swipe-start' cx=10 cy=50 r=4)
+            path(class='board__swipe' d='M10 50H36')
+            path(class='board__cross' d='M45 45L55 55M55 45L45 55')
+
+    +step('Avoid the last cell', 'The player who colors the last free cell loses.')
+        +board(['11122', '#2111', '22.1#', '2#111', '22211'])
+            rect(class='board__last-cell' x=41 y=41 width=18 height=18 rx=1)
+            path(class='board__warning' d='M50 45V51M50 55V55.1')

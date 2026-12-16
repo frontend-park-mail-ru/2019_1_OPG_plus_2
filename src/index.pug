@@ -5,11 +5,13 @@ html(lang='en')
         meta(name = 'viewport', content = 'initial-scale=1.0, width=device-width')
         <link rel="icon" type="image/png" href="/img/favicon-228x228.png" sizes="228x228">
         link(rel = 'icon' type = 'image/png' href = '/img/icon.png')
-        link(rel = 'stylesheet' type = 'text/css' href = '/style.css')
+        each css in htmlWebpackPlugin.files.css
+            link(rel = 'stylesheet' type = 'text/css' href = '/' + css)
         title Colors
     body
         noscript
             p='Ваш браузер не поддерживает скрипты!'
         div#application
-        script(src='/js/index.js')
+        each js in htmlWebpackPlugin.files.js
+            script(src = '/' + js)
 

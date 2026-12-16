@@ -6,4 +6,11 @@
     @media (min-width: $mobile-layout) and (max-width: $desktop-layout) {
         grid-column: 1 / -1;
     }
+
+    @media (max-width: $mobile-max-width) and (orientation: portrait) {
+        .profile #profile, .scoreboard #scoreboard, .rules #rules, .night #night, .default #default {
+            width: 10vw;
+            padding: 3vh 4vw;
+        }
+    }
 }

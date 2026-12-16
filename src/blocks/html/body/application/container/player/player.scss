@@ -1,4 +1,6 @@
 .player {
+    pointer-events: none;
+
     @media (min-width: $desktop-layout) {
         display: grid;
         grid-template: repeat(7, 1fr) / repeat(5, 1fr);

@@ -2,4 +2,9 @@
     align-items: flex-start;
     grid-row: 1;
     grid-column: 1;
+
+    @media (min-width: $mobile-layout) and (max-width: $desktop-layout) {
+        grid-column: -2;
+        justify-self: end;
+    }
 }

@@ -1,14 +1,12 @@
 .content_theme_rules {
-    display: flex;
-
     @media (min-width: $desktop-layout) {
         grid-column: 3 / -1;
+        grid-template-rows: 15vh 1fr;
     }
 
     @media (min-width: $mobile-layout) and (max-width: $desktop-layout) {
         grid-column: 1 / -1;
         grid-row: 1 / -1;
-        justify-content: center;
-        align-content: center;
+        grid-template-rows: $mobile-header-height 1fr;
     }
 }

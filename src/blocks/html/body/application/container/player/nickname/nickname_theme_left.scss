@@ -6,4 +6,8 @@
         margin: 0;
         text-align: center;
     }
+
+    @media (max-width: $desktop-layout) and (orientation: landscape) {
+        grid-row: 4;
+    }
 }

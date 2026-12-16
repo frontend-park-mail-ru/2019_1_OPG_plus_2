@@ -1,5 +1,5 @@
 .title_theme_scoreboard {
-    color: var(--primary-color);
+    color: var(--secondary-color);
     
     @media (min-width: $desktop-layout) {
         font-size: 7vh;
@@ -9,5 +9,9 @@
     @media (min-width: $mobile-layout) and (max-width: $desktop-layout) {
         font-size: 5vh;
         grid-column: 1 / -1;
+    }
+
+    @media (max-width: $desktop-layout) and (orientation: landscape) {
+        font-size: 8vh;
     }
 }

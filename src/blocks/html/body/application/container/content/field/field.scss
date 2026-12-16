@@ -3,6 +3,7 @@
     grid-row: 1 / -2; 
     user-select: none;
     touch-action: none;
+    pointer-events: auto;
 
     @media (min-width: $desktop-layout) {
         grid-template: repeat(5, 14vh) / repeat(5, 14vh);
@@ -12,17 +13,8 @@
         grid-template: repeat(5, 16vw)/repeat(5, 16vw);
     }
     
-    @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
-        grid-template: repeat(5, 10vw)/repeat(5, 10vw);
+    @media (max-width: $desktop-layout) and (orientation: landscape) {
+        grid-template: repeat(5, 12vh) / repeat(5, 12vh);
+        grid-template: repeat(5, 12dvh) / repeat(5, 12dvh);
     }
-
-    @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
-        grid-template: repeat(5, 10vw)/repeat(5, 10vw);
-      }
-
-    @media (min-width: 481px) and (max-width: 767px) {
-  
-        grid-template: repeat(5, 9vw)/repeat(5, 9vw);
-        
-      }
 }
