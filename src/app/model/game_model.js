@@ -64,7 +64,7 @@ export default class GameModel extends EventEmitterMixin(Model) {
 		if (isWinner) { // если ход можно закончить и победитель существует
 			// издать событие конца игры
 			this.emit(FINISH_GAME_EVENT, {
-				winner: this._game.getWinner()}); // по окончании игры нам надо знать победителя
+				winner: this._game.getWinner() === 'Player1' && User.exist() ? User._username : this._game.getWinner()}); // по окончании игры нам надо знать победителя
 		} else { // если ход можно закончить
 			// издать событие конца хода
 			this.emit(FINISH_STEP_EVENT, {player: this._game.getWhoseTurn()}); // по окончании хода, 

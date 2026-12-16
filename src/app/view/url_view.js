@@ -131,7 +131,9 @@ export default class UrlView extends NavigateMixinView(EventEmitterMixin(View)) 
 			}),
 		);
 
-		copyToClipboard(MY_HOST + '/multiplayer/' + data.id);
+		if (data.id) {
+			copyToClipboard(MY_HOST + '/multiplayer/' + data.id);
+		}
 		let helpBlock = document.querySelector('.form__help');
 		helpBlock.classList.add('help-hidden');
 	}

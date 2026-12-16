@@ -195,12 +195,12 @@ export default class GameView extends NavigateMixinView(EventEmitterMixin(View))
 		);
 	}
 
-	_renderRightPlayer(data) {
+	_renderRightPlayer() {
 		const playerRightBlock = this._root.querySelector('.player.player_theme_player2');
 		genericBeforeEnd(playerRightBlock, 
 			avatarTemplate({
 				modifiers: ['avatar_theme_game'],
-				url: `${data.avatar ? HOST + data.avatar : ''}`,
+				url: '',
 			}),
 			nicknameTemplate({
 				modifiers: ['nickname_theme_right'],
@@ -312,7 +312,7 @@ export default class GameView extends NavigateMixinView(EventEmitterMixin(View))
 		this._renderMain(data);
 		this._renderMenu();
 		this._renderLeftPlayer(data);
-		this._renderRightPlayer(data);
+		this._renderRightPlayer();
 		this._renderContent();
 		this._renderField(data);
 		this._cacheBlocks();

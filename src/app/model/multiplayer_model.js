@@ -60,9 +60,7 @@ export default class MultiplayerModel extends EventEmitterMixin(Model) {
                         let disableBlocks = this.getBlockArray({arr: obj.data.event_data.locked});
 
                         if (this.me === obj.data.event_data.players[1].username) {
-                            let tmp = obj.data.event_data.players[0].username;
-                            obj.data.event_data.players[0].username = obj.data.event_data.players[1].username;
-                            obj.data.event_data.players[1].username = tmp;
+                            obj.data.event_data.players.reverse();
                         }
 
                         let nicknames = obj.data.event_data.players.map(player => {
