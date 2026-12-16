@@ -8,8 +8,12 @@ import { INIT_EVENT,
          END_DOWN_EVENT,
          FINISH_STEP_EVENT,
          END_OVER_BLOCK_EVENT,
-         FINISH_GAME_EVENT,
-         INIT_ERROR_EVENT } from '../../modules/events';
+         INIT_ERROR_EVENT,
+         STOP_GAME } from '../../modules/events';
+
+// The server waits for a disconnected player for 15 seconds
+const RECONNECT_DELAY = 2000;
+const MAX_RECONNECTS = 6;
 
 export default class MultiplayerModel extends EventEmitterMixin(Model) {
 	constructor() {
@@ -18,98 +22,178 @@ export default class MultiplayerModel extends EventEmitterMixin(Model) {
     }
     
     openConnection({root = {}, path = ''} = {}) {
-        this._ws = new WebSocket(path);
+        const ws = new WebSocket(path);
+        this._ws = ws;
 
-		this._ws.onopen = ((event) => {
-            this._ws.onmessage = (event) => {
-                let strLines = event.data.split("\n");
-                strLines.forEach(str => {
-                    let obj = JSON.parse(str);
-
-                    if (obj.type === 'game' && obj.user !== this.me) {
-                        if (obj.data.coords) {
-                            let blocks = this.getBlockArray({arr: obj.data.coords});
-                            this._game.blocks = blocks
-                            if (Math.abs(blocks[0] - blocks[1]) < 5) {
-                                blocks.splice(1, 0, ...this._game.getMissX(blocks[0], blocks[1]));
-                            } else {
-                                blocks.splice(1, 0, ...this._game.getMissY(blocks[0], blocks[1]));
-                            }
-                            this._game.changeSide();
-                            this.emit(FINISH_STEP_EVENT, {
-                                player: obj.user === this._game._listeners[0] ? 'Player1' : 'Player2', 
-                                whoseTurn: this._game.getWhoseTurn(),
-                                steps: blocks,
-                            })
-                        }
-                    }
-
-                    if (obj.type === 'event' && obj.data.event_type === 'win') {
-                        this.emit(FINISH_STEP_EVENT, {
-                            me: this.me,
-                            winner: obj.data.event_data.winner,
-                            inc: obj.data.event_data.score_inc,
-                            dec: obj.data.event_data.score_dec,
-                            old: User._score,
-                        });
-
-                        return;
-                    }
-                    
-                    if (obj.user === 'SERVICE') {
-                        let disableBlocks = this.getBlockArray({arr: obj.data.event_data.locked});
-
-                        if (this.me === obj.data.event_data.players[1].username) {
-                            obj.data.event_data.players.reverse();
-                        }
-
-                        let nicknames = obj.data.event_data.players.map(player => {
-                            return player.username;
-                        });
-
-                        this._game = new Game({
-                            listeners: nicknames,
-                            firstStep: obj.data.event_data.whose_turn,
-                            disableBlocks: disableBlocks,
-                        });
-
-                        this.emit(START_GAME, {
-                            wait: false, 
-                            whoseTurn: obj.data.event_data.whose_turn === this._game._listeners[0] ? 'Player1' : 'Player2', 
-                            me: this.me,
-                            players: obj.data.event_data.players,
-                            disableBlocks: disableBlocks,
-                        });
-                    }
-
-                    if (obj.type === 'register') {
-                        this.user = obj.user;
-                        this.emit(INIT_EVENT, {root: root, wait: true});
-                    }
-                });
-            }
-
+        ws.onopen = () => {
             this.me = User._username;
-            this._ws.send(JSON.stringify({
+            ws.send(JSON.stringify({
                 user: User._username,
                 avatar: User._avatar,
                 type: 'register',
             }));
-		});
-	}
+        };
+
+        ws.onmessage = (event) => {
+            event.data.split('\n').forEach(str => {
+                if (this._ws === ws) {
+                    this.handleMessage({root, message: JSON.parse(str)});
+                }
+            });
+        };
+
+        ws.onclose = () => {
+            if (this._ws === ws) {
+                this.handleClose({root, path});
+            }
+        };
+    }
+
+    handleMessage({root = {}, message = {}} = {}) {
+        if (message.type === 'register') {
+            this._isJoined = true;
+            this._reconnects = 0;
+            this.emit(INIT_EVENT, {root, wait: true});
+        } else if (message.type === 'game' && message.user !== this.me) {
+            this.handleEnemyStep(message);
+        } else if (message.type === 'event') {
+            this.handleEvent({root, type: message.data.event_type, data: message.data.event_data});
+        }
+    }
+
+    handleEvent({root = {}, type = '', data = {}} = {}) {
+        switch (type) {
+        case 'ready':
+            this.startGame(data);
+            break;
+        case 'win':
+            this._ws = null;
+            this._game = null;
+            this.emit(FINISH_STEP_EVENT, {
+                me: this.me,
+                winner: data.winner,
+                inc: data.score_inc,
+                dec: data.score_dec,
+                old: User._score,
+            });
+            break;
+        case 'replaced':
+            this.stop({root, message: 'Game is open in another tab'});
+            break;
+        case 'room_close':
+            this.stop({root, message: 'Room is closed'});
+            break;
+        case 'error':
+            if (!this._game) {
+                this.stop({root, message: data.charAt(0).toUpperCase() + data.slice(1)});
+            }
+            break;
+        }
+    }
+
+    handleClose({root = {}, path = ''} = {}) {
+        if (!this._isJoined) {
+            this.stop({root, message: 'Room not found'});
+        } else if (this._reconnects < MAX_RECONNECTS) {
+            this._reconnects++;
+            const session = this._session;
+            setTimeout(() => {
+                if (this._session === session) {
+                    this.openConnection({root, path});
+                }
+            }, RECONNECT_DELAY);
+        } else {
+            this.stop({root, message: 'Connection is lost'});
+        }
+    }
+
+    stop({root = {}, message = ''} = {}) {
+        this._ws = null;
+        this._game = null;
+        this.emit(STOP_GAME, {root, message});
+    }
+
+    handleEnemyStep(message) {
+        if (!message.data.coords) {
+            return;
+        }
+        let blocks = this.getBlockArray({arr: message.data.coords});
+        this._game.blocks = blocks
+        if (Math.abs(blocks[0] - blocks[1]) < 5) {
+            blocks.splice(1, 0, ...this._game.getMissX(blocks[0], blocks[1]));
+        } else {
+            blocks.splice(1, 0, ...this._game.getMissY(blocks[0], blocks[1]));
+        }
+        this._game.changeSide();
+        this.emit(FINISH_STEP_EVENT, {
+            player: message.user === this._game._listeners[0] ? 'Player1' : 'Player2', 
+            whoseTurn: this._game.getWhoseTurn(),
+            steps: blocks,
+        })
+    }
+
+    startGame({players = [], field = [], locked = [], whose_turn = ''} = {}) {
+        if (this.me === players[1].username) {
+            players.reverse();
+        }
+
+        const disableBlocks = this.getBlockArray({arr: locked});
+        const steps = players.map(player => this.getPlayerBlocks({field, username: player.username}));
+
+        this._game = new Game({
+            listeners: players.map(player => player.username),
+            firstStep: whose_turn,
+            disableBlocks: disableBlocks,
+        });
+        this._game.restore(steps);
+
+        this.emit(START_GAME, {
+            wait: false, 
+            whoseTurn: this._game.getWhoseTurn(), 
+            me: this.me,
+            players: players,
+            disableBlocks: disableBlocks,
+            steps: steps,
+        });
+    }
+
+    // The server counts the normal closure as leaving the game
+    close() {
+        const ws = this._ws;
+        this._session = null;
+        this._ws = null;
+        this._game = null;
+        if (ws) {
+            ws.close(1000);
+        }
+    }
 
 	init({root = {}, data = {}} = {}) {
+        const session = {};
+        this._session = session;
+        this._game = null;
+        this._isJoined = false;
+        this._reconnects = 0;
+
         API.getUser()
 		.then((user) => {
-            User.set(user);
-            this.openConnection({root: root, path: `${HOST_MULTIPLAYER_WS}/${data}/room`});
+            if (this._session === session) {
+                User.set(user);
+                this.openConnection({root: root, path: `${HOST_MULTIPLAYER_WS}/${data}/room`});
+            }
 		})
 		.catch(() => {
-			this.emit(INIT_ERROR_EVENT);
+            if (this._session === session) {
+                this.emit(INIT_ERROR_EVENT);
+            }
 		});
 	}
 
 	doStartStep({block = null} = {}) {
+        if (!this._game) {
+            return;
+        }
+
         let ans = false;
 
         if (this._game.getWhoseTurnListener() === this.me) {
@@ -120,11 +204,19 @@ export default class MultiplayerModel extends EventEmitterMixin(Model) {
 	}
 
 	doOverStep({block = null} = {}) {
+        if (!this._game) {
+            return;
+        }
+
 		let ans = this._game.doStep({block});
 		this.emit(END_OVER_BLOCK_EVENT, {player: this._game.getWhoseTurn(), ans: ans, steps: this._game.steps});
 	}
 
 	doFinishStep({block = null} = {}) {
+        if (!this._game) {
+            return;
+        }
+
         let ans = this._game.doFinishStep({block}); // вернет true, если ход можно закончить
         
         if (ans) { 
@@ -154,6 +246,16 @@ export default class MultiplayerModel extends EventEmitterMixin(Model) {
         }
     }
     
+    getPlayerBlocks({field = [], username = ''} = {}) {
+        const coords = [];
+        field.forEach((row, y) => row.forEach((owner, x) => {
+            if (owner === username) {
+                coords.push({x, y});
+            }
+        }));
+        return this.getBlockArray({arr: coords});
+    }
+
     getBlockArray({arr = []} = {}) {
         if (arr) { 
             return arr.map(item => {

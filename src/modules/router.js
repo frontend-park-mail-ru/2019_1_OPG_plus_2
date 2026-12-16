@@ -41,6 +41,10 @@ export default class Router {
 				}
 			}
 			
+			if (this.currentRoute) {
+				this.currentRoute.close();
+			}
+
 			if (path.split('/')[1] === 'multiplayer') {
 				const route = '/' + path.split('/')[1];
 				const room = path.split('/')[2];
@@ -56,9 +60,6 @@ export default class Router {
 				return;
 			}
 
-			if (this.currentRoute) {
-				this.currentRoute.close();
-			}
 			this.currentRoute = this.routes[path];
 			this.currentRoute.open({root: this.root, data: data});
 		} else {

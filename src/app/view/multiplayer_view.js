@@ -255,7 +255,25 @@ export default class MultiplayerView extends NavigateMixinView(EventEmitterMixin
 			);
 		}
 
-		const modalBlock = document.querySelector('.modal__window');
+		this._renderExit();
+
+		this._removeEventListeners();
+		this._createEventListeners();
+	}
+
+	_renderMessage({message = ''} = {}) {
+		const containerBlock = this._root.querySelector('.container.container_theme_game');
+		genericBeforeEnd(containerBlock, 
+			modalTemplate({
+				modifiers: [],
+				message: message,
+			}),
+		);
+		this._renderExit();
+	}
+
+	_renderExit() {
+		const modalBlock = this._root.querySelector('.modal__window');
 		genericBeforeEnd(modalBlock, 
 			linkTemplate({
 				title: 'EXIT',
@@ -264,9 +282,6 @@ export default class MultiplayerView extends NavigateMixinView(EventEmitterMixin
 				modifiers: [],
 			}),
 		);
-
-		this._removeEventListeners();
-		this._createEventListeners();
 	}
 
 	apply({player = 'Player1', ans = false, steps = []} = {}) {
@@ -292,12 +307,7 @@ export default class MultiplayerView extends NavigateMixinView(EventEmitterMixin
 			this._removeTurnListener();
 			this._renderModal(data);
 		} else {
-			data.steps.forEach(el => {
-				data.player === 'Player1' 
-					? this._blocks[el].classList.add('block_theme_left-active') 
-					: this._blocks[el].classList.add('block_theme_right-active');
-				this._blocks[el].dataset.isSet = 1;
-			});
+			data.steps.forEach(block => this._colorBlock({block, player: data.player}));
 
 			const containerBlock = this._root.querySelector('.container.container_theme_game');
 			if (data.whoseTurn === 'Player1') {
@@ -338,6 +348,16 @@ export default class MultiplayerView extends NavigateMixinView(EventEmitterMixin
 		})
 	}
 
+	_setSteps({steps: [firstPlayerBlocks, secondPlayerBlocks]}) {
+		firstPlayerBlocks.forEach(block => this._colorBlock({block, player: 'Player1'}));
+		secondPlayerBlocks.forEach(block => this._colorBlock({block, player: 'Player2'}));
+	}
+
+	_colorBlock({block, player}) {
+		this._blocks[block].classList.add(player === 'Player1' ? 'block_theme_left-active' : 'block_theme_right-active');
+		this._blocks[block].dataset.isSet = 1;
+	}
+
 	_cacheBlocks() {
 		this._blocks = [...document.querySelectorAll('.block')];
 	}
@@ -350,7 +370,11 @@ export default class MultiplayerView extends NavigateMixinView(EventEmitterMixin
 			this._renderMenu();
 			this._renderContent();
 			this._renderField();
-			this._renderLoader();
+			if (data.message) {
+				this._renderMessage(data);
+			} else {
+				this._renderLoader();
+			}
 		} else {
 			const containerBlock = this._root.querySelector('.container.container_theme_game');
 			const modal = this._root.querySelector('.modal');
@@ -359,6 +383,7 @@ export default class MultiplayerView extends NavigateMixinView(EventEmitterMixin
 			}
 			this._renderSide(data);
 			this._setDisableBlocks({blocks: data.disableBlocks});
+			this._setSteps(data);
 			this._renderLeftPlayer(data);
 			this._renderRightPlayer(data);
 		}

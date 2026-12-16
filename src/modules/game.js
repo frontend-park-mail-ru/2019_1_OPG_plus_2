@@ -543,6 +543,19 @@ export default class Game {
 		return false;
 	}
 
+	/**
+     * Fill the field of a game that has already begun
+     * @param {Array} steps blocks of the first and of the second player
+     */
+	restore([firstPlayerBlocks, secondPlayerBlocks]) {
+		[[firstPlayerBlocks, this._firstPlayerStep], [secondPlayerBlocks, this._secondPlayerStep]].forEach(([blocks, step]) => {
+			blocks.forEach(block => {
+				const [row, column] = this.getCoordinates({block});
+				this._stepsMatrix[row][column] = step;
+			});
+		});
+	}
+
 	set blocks(blocks = []) {
 		blocks.forEach(block => {
 			let coords = this.getCoordinates({block: block});

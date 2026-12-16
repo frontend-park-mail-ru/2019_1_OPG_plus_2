@@ -4,6 +4,8 @@ div(class='modal ' + modifiers)
         if loader
             span(class='modal__winner') Waiting Players
             include ./modal.svg
+        else if message
+            span(class='modal__winner') #{message}
         else
             span(class='modal__winner ' + winner_mod) #{winner} win!
             if score

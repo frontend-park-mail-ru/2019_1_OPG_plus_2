@@ -3,6 +3,7 @@ import { NavigateMixinController } from '../navigate_controller';
 import { SIGN_IN } from '../paths';
 import { INIT_EVENT, 
          START_GAME,
+         STOP_GAME,
          DOWN_EVENT,
          END_DOWN_EVENT,
          UP_BLOCK_EVENT,
@@ -34,6 +35,7 @@ export default class MultiplayerController extends NavigateMixinController(Contr
 		}));
 
 		this._model.on(START_GAME, (data = {}) => this.startGame(data));
+		this._model.on(STOP_GAME, ({root = {}, message = ''} = {}) => this.render({root, data: {wait: true, message}}));
 		this._view.on(DOWN_EVENT, ({block = null} = {}) => { this.doStartStep({block}) });
 		this._model.on(END_DOWN_EVENT, ({player = 'Player1', ans = false} = {}) => { this.apply({player, ans}) });
 
@@ -48,6 +50,11 @@ export default class MultiplayerController extends NavigateMixinController(Contr
 		this._model.on(FINISH_GAME_EVENT, (data = {}) => this.doEndStep(data)); 
     }
     
+	close() {
+		this._model.close();
+		super.close();
+	}
+
     startGame(data) {
         this._view._render(data);
     }
