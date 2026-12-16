@@ -1,16 +1,14 @@
 .nickname {
-    @media (min-width: $desktop-layout) {
-        font-family: $secondary-font-family;
-        margin: 0;
-        text-align: center;
-        grid-row: 4 / 5;
-        grid-column: 1 / -1;
-        font-size: 4vh;
-    }
-    
-    @media (min-width: $mobile-layout) and (max-width: $desktop-layout) {
-        font-family: $secondary-font-family;
-        margin: 0;
-        text-align: center;
+    font-family: $secondary-font-family;
+    font-size: var(--nickname-size);
+    margin: 0 1vh;
+    padding: 0.1em 0.5em;
+    border-radius: 0.7em;
+    background-color: var(--bg-color);
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    @media #{$players-aside} {
+        margin: 1.5vh 0.5vw;
     }
 }

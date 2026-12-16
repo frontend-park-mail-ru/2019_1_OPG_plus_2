@@ -1,20 +1,8 @@
 .field {
     display: grid;
-    grid-row: 1 / -2; 
+    grid-template: repeat(5, var(--cell-size)) / repeat(5, var(--cell-size));
+    justify-content: center;
     user-select: none;
     touch-action: none;
     pointer-events: auto;
-
-    @media (min-width: $desktop-layout) {
-        grid-template: repeat(5, 14vh) / repeat(5, 14vh);
-    }
-
-    @media (min-width: $mobile-layout) and (max-width: $desktop-layout) {
-        grid-template: repeat(5, 16vw)/repeat(5, 16vw);
-    }
-    
-    @media (max-width: $desktop-layout) and (orientation: landscape) {
-        grid-template: repeat(5, 12vh) / repeat(5, 12vh);
-        grid-template: repeat(5, 12dvh) / repeat(5, 12dvh);
-    }
 }

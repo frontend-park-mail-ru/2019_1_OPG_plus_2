@@ -1,16 +1,3 @@
 .nickname_theme_right {
     color: var(--secondary-color);
-
-    @media (min-width: $mobile-layout) and (max-width: $desktop-layout) {
-        grid-column: 1 / -1;
-        grid-row: 6;
-        margin: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-    @media (max-width: $desktop-layout) and (orientation: landscape) {
-        grid-row: 4;
-    }
 }

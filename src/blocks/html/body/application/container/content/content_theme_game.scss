@@ -1,19 +1,5 @@
 .content_theme_game {
     pointer-events: none;
-
-    @media (min-width: $desktop-layout) {
-        display: flex;
-        justify-content: center;
-        align-content: center;
-        grid-column: 4 / 10;
-        grid-row: 3 / -1;
-    }
-
-    @media (min-width: $mobile-layout) and (max-width: $desktop-layout) {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        grid-column: 1 / -1;
-        grid-row: 1 / -1;
-    }
+    grid-column: auto;
+    align-content: center;
 }

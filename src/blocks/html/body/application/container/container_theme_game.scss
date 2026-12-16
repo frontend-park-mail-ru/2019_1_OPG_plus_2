@@ -1,8 +1,17 @@
 .container_theme_game {
-    grid-template: repeat(12, 1fr) / repeat(12, 1fr);
+    --cell-size: min(16vw, 11vh);
+    --avatar-size: 8vh;
+    --nickname-size: min(4vh, 6vw);
 
-    @media (min-width: $desktop-layout) {
-        grid-column-gap: 20px;
-        grid-row-gap: 20px;
+    grid-template-columns: 100%;
+    grid-template-rows: 16vh minmax(0, 1fr) auto minmax(0, 1fr);
+
+    @media #{$players-aside} {
+        --cell-size: min(14vh, 11vw);
+        --avatar-size: min(18vh, 16vw);
+        --nickname-size: max(18px, min(4vh, 2.6vw));
+
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        grid-template-rows: 16vh minmax(0, 1fr);
     }
 }

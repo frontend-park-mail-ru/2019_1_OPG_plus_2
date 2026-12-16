@@ -1,11 +1,8 @@
 .avatar_theme_game {
-    @media (min-width: $desktop-layout) {
-        grid-row: 3 / 4;
-        grid-column: 3;
-        border: none;
-    }
+    flex-shrink: 0;
 
-    @media (min-width: $mobile-layout) and (max-width: $desktop-layout) {
-        display: none;
+    .avatar__photo, #avatar__photo {
+        width: var(--avatar-size);
+        height: var(--avatar-size);
     }
 }
